@@ -3,3 +3,7 @@
 .Rdata
 .httr-oauth
 .DS_Store
+
+# Local development and test logs/artifacts
+shiny.log
+verification/
