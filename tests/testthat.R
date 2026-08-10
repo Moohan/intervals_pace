@@ -1,0 +1,12 @@
+library(testthat)
+
+# Source all R files
+source("R/pace_calculations.R")
+source("R/validation.R")
+source("R/formatting.R")
+source("R/mod_pace_calculator.R")
+source("R/app_ui.R")
+source("R/app_server.R")
+
+# Run tests
+test_dir("tests/testthat")

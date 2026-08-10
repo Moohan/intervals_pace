@@ -22,6 +22,10 @@ jobs:
 
       - uses: r-lib/actions/setup-renv@v2
 
+      - name: Run tests
+        run: Rscript tests/testthat.R
+        shell: bash
+
       - name: Install rsconnect
         run: install.packages("rsconnect")
         shell: Rscript {0}
