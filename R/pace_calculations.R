@@ -6,15 +6,11 @@
 #' @return Numeric total seconds
 #' @export
 time_to_seconds <- function(hours, minutes, seconds) {
-  h <- as.numeric(hours)
-  m <- as.numeric(minutes)
-  s <- as.numeric(seconds)
-
-  if (is.na(h)) h <- 0
-  if (is.na(m)) m <- 0
-  if (is.na(s)) s <- 0
-
-  return(h * 3600 + m * 60 + s)
+  parsed <- parse_time_components(hours, minutes, seconds)
+  if (!is.null(parsed$errors)) {
+    return(0)
+  }
+  return(parsed$total_seconds)
 }
 
 #' Calculate 5K pace in seconds per kilometer

@@ -1,3 +1,45 @@
+#' Parse and Validate Time Components
+#'
+#' Safely parses hour, minute, and second components, and performs bounds validation.
+#' Centralizes logic to prevent duplication between calculation and validation steps.
+#'
+#' @param hours Numeric or character hour component
+#' @param minutes Numeric or character minute component
+#' @param seconds Numeric or character second component
+#' @return A list with parsed numeric values (hours, minutes, seconds, total_seconds) and NULL errors,
+#'   or a list with a character vector of error messages.
+#' @export
+parse_time_components <- function(hours, minutes, seconds) {
+  h <- suppressWarnings(as.numeric(hours))
+  m <- suppressWarnings(as.numeric(minutes))
+  s <- suppressWarnings(as.numeric(seconds))
+
+  if (is.na(h) || is.na(m) || is.na(s)) {
+    return(list(errors = "Time components must be valid numbers."))
+  }
+
+  errors <- character()
+  if (h < 0 || m < 0 || s < 0) {
+    errors <- c(errors, "Time components cannot be negative.")
+  }
+  if (m > 60 || s > 60) {
+    errors <- c(errors, "Minutes and seconds must be between 0 and 60.")
+  }
+
+  if (length(errors) > 0) {
+    return(list(errors = errors))
+  }
+
+  total_seconds <- h * 3600 + m * 60 + s
+  return(list(
+    hours = h,
+    minutes = m,
+    seconds = s,
+    total_seconds = total_seconds,
+    errors = NULL
+  ))
+}
+
 #' Validate 5K time inputs and other pace calculator inputs
 #'
 #' @param hours Numeric or character hour component
@@ -10,26 +52,13 @@
 validate_inputs <- function(hours, minutes, seconds, distance, pct_faster) {
   errors <- character()
 
-  # Parse hours, minutes, seconds suppressing NA coercion warnings
-  h <- suppressWarnings(as.numeric(hours))
-  m <- suppressWarnings(as.numeric(minutes))
-  s <- suppressWarnings(as.numeric(seconds))
-
-  if (is.na(h) || is.na(m) || is.na(s)) {
-    errors <- c(errors, "Time components must be valid numbers.")
+  parsed_time <- parse_time_components(hours, minutes, seconds)
+  if (!is.null(parsed_time$errors)) {
+    errors <- c(errors, parsed_time$errors)
     return(errors)
   }
 
-  if (h < 0 || m < 0 || s < 0) {
-    errors <- c(errors, "Time components cannot be negative.")
-  }
-
-  if (m > 60 || s > 60) {
-    errors <- c(errors, "Minutes and seconds must be between 0 and 60.")
-  }
-
-  total_secs <- h * 3600 + m * 60 + s
-  if (length(errors) == 0 && total_secs <= 0) {
+  if (parsed_time$total_seconds <= 0) {
     errors <- c(errors, "Enter a 5K time greater than 00:00:00.")
   }
 
