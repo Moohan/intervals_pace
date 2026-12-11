@@ -22,12 +22,5 @@ jobs:
           r-version: '4.3.3'
           use-public-rspm: true
       - uses: r-lib/actions/setup-renv@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2
-      - name: Generate candidate Shiny lockfile
-        if: github.event_name == 'pull_request'
-        run: |
-          Rscript -e 'renv::install("shiny@1.16.0"); renv::snapshot(type = "all", prompt = FALSE)'
-          printf '\nBEGIN_CANDIDATE_LOCK\n'
-          cat renv.lock
-          printf '\nEND_CANDIDATE_LOCK\n'
       - name: Run the app and calculation tests
         run: Rscript tests/testthat.R
